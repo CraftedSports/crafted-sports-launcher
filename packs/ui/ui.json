@@ -1,8 +1,8 @@
 {
- "version": "cb7a54a9fe94892e",
+ "version": "c9496d44d098c9f1",
  "appVersion": "1.2.11",
- "time": 1795474305442,
- "base": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/e92b6613d6f3868005ba7f50f9057432f1a9c6de/",
+ "time": 1796167084271,
+ "base": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/9eb1b216f9025f5d620c3afe0b03ee93bb844438/",
  "files": [
   {
    "path": "ui/app.js",
@@ -21,8 +21,8 @@
   },
   {
    "path": "ui/gear.js",
-   "sha256": "b38c0b6323f0e051c5964a6fc9d8d4b7c78be26d5944dfd4233d2c242ca3c06c",
-   "size": 17163
+   "sha256": "08992dc9db37665d8a0c41cff0e1459385f33d12fc3a442a507a98785ac64cec",
+   "size": 18877
   },
   {
    "path": "ui/helmet.js",
@@ -46,13 +46,13 @@
   },
   {
    "path": "ui/rig-data.js",
-   "sha256": "6e28aa33c50563febf93816670ccb1ef1dc5f5fb29df952ae6ac511028548827",
-   "size": 96085
+   "sha256": "40b9e63b50f9073182faa0862dbf527b65d7cde98b5c923201ef25f444b3b1f1",
+   "size": 425007
   },
   {
    "path": "ui/rig.js",
-   "sha256": "a8ea46b2961c8522b45cd81b0d43643fd1c69a09cd53a1ebc56d73659e2b34cc",
-   "size": 22349
+   "sha256": "9ebf7923202e3ffb92737a02c7bdf0e60a9b1671b2865a7648bff341be5c7e60",
+   "size": 24608
   },
   {
    "path": "ui/soccer-locker.js",
