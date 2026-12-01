@@ -193,26 +193,32 @@
   const MAX_TILT = 45 * Math.PI / 180, STICK_MAX = R.stickLen() * 1.08;
   /** A skater's stick (RigFeature.held): the shaft through both hands, the blade's face upright (tipped at most 45 deg
    *  toward lying flat), the toe out to the stick side, slid down through the hands until the blade is on the ice. */
+  /** RigFeature.held (CHA Client), for a skater: the shaft keeps the rig's angle and runs through the point between the
+   *  drawn hands, the blade stands on its bottom edge, and the stick slides down through the hands until the blade is on
+   *  the ice (when the rig has it down there) - never past the knob. */
   function skaterFrame(st, W, side, edge) {
-    const BA = edge.dir[0], BB = edge.dir[1], BP = edge.pts;
-    let s = [W[4], W[5], W[6]], gt = st.gripTop, gb = st.gripBot;
-    if (!gt) return W;
-    if (st.stickDir) s = st.stickDir;
-    else if (gb && M.len(M.sub(gt, gb)) > 2) s = M.norm(M.sub(gt, gb));
-    if (s[1] < -.3) s = [W[4], W[5], W[6]];
-    const want = [side, 0, .35];
+    const BA = edge.dir[0], BB = edge.dir[1], BP = edge.pts, s = [W[4], W[5], W[6]];
+    let gt = st.gripTop, gb = st.gripBot;
+    if (!gt) { gt = M.add([W[12], W[13], W[14]], M.sc(s, STICK_MAX * .6)); gb = null; }
+    const mid = gb ? M.lerp(gt, gb, .5) : gt, max = STICK_MAX - 1.2, want = [side, 0, .35];
+    const up = Math.max(0, Math.min(1, (W[13] - 4) / 4)), iceW = 1 - up * up * (3 - 2 * up);
     let X0 = M.sub([0, 1, 0], M.sc(s, s[1])); if (M.len(X0) < 1e-3) return W; X0 = M.norm(X0);
-    const N0 = M.cross(X0, s), c = -BB * s[1] / (BA * Math.max(1e-3, X0[1])), t1 = Math.acos(Math.max(-1, Math.min(1, c))), tilt = t1;   // blade flat on the ice: the toe never dips into it
+    const N0 = M.cross(X0, s), t1 = Math.acos(Math.max(-1, Math.min(1, -BB * s[1] / (BA * Math.max(1e-3, X0[1])))));
+    const tilt = BA * X0[1] + BB * s[1] >= 0 ? 0 : t1;
     const Xa = M.add(M.sc(X0, Math.cos(tilt)), M.sc(N0, Math.sin(tilt))), Xb = M.add(M.sc(X0, Math.cos(tilt)), M.sc(N0, -Math.sin(tilt)));
     const ba = M.add(M.sc(Xa, BA), M.sc(s, BB)), bb = M.add(M.sc(Xb, BA), M.sc(s, BB));
-    const X = M.dot(ba, want) >= M.dot(bb, want) ? Xa : Xb, Z = M.cross(X, s);
+    let X = M.dot(ba, want) >= M.dot(bb, want) ? Xa : Xb;
+    // the clip's roll of the blade (RigFeature.held): cupping it, turning it right over for a toe drag
+    const sw = st.p && st.p.ch.stw ? st.p.ch.stw[0] : 0, roll = Math.max(-95, Math.min(95, sw)) * Math.PI / 180;
+    if (Math.abs(roll) > 1e-4) { const nr = M.cross(X, s); X = M.add(M.sc(X, Math.cos(roll)), M.sc(nr, Math.sin(roll))); }
+    const Z = M.cross(X, s);
     let low = 1e9; for (const q of BP) low = Math.min(low, q[0] * X[1] + q[1] * s[1] + q[2] * Z[1]);
-    if (st.stickDir) gb = null;   // the preview's stick line runs through the top hand
-    const heelY = -low, anchor = gb || gt;
-    let u = (anchor[1] - heelY) / Math.max(.2, s[1]);
-    const topU = u + (gb ? M.dot(M.sub(gt, gb), s) : 0), max = STICK_MAX - 1.2;
+    const sth = st.p && st.p.ch.sth, lift = sth && sth.length > 1 ? Math.max(0, Math.min(3, sth[1])) : 0, heelY = -low + lift - (st.legLift || 0);
+    const uIce = (mid[1] - heelY) / Math.max(.2, s[1]), uRig = M.dot(M.sub(mid, [W[12], W[13], W[14]]), s);
+    let u = uRig + (uIce - uRig) * iceW;
+    const topU = u + (gb ? M.dot(M.sub(gt, mid), s) : 0);
     if (topU > max) u -= topU - max;
-    return M.basis(X, s, Z, M.sub(anchor, M.sc(s, Math.max(2, u))));
+    return M.basis(X, s, Z, M.sub(mid, M.sc(s, Math.max(2, u))));
   }
   async function stick(K, st, src, side) {
     let W = st.W.stick.slice();
@@ -224,6 +230,7 @@
     // sprite mapping from the studio: the heel is at (HU, HV) of the picture, blade at the picture's top, so the picture hangs upside down on the rig
     const mesh = meshOf(K, tex, extrude(tex.image, (u, v) => [SPR * (u - R.HU), SPR * (v - R.HV)], SPR / 16));
     setM(K, mesh, W); mesh.name = 'chaStick';
+    mesh.userData = { img: tex.image, edge, junc: st.goalie ? junctionOf(tex.image) : null };
     return mesh;
   }
 
@@ -246,5 +253,21 @@
       } catch (e) { console.warn('glove/blocker', e); }
     }
   }
-  window.ChaGear = { build, _edge: bladeEdge };
+  /** viewer only: re-place the stick and pads on a new solve without rebuilding any mesh */
+  function update(viewer, st, opts) {
+    const root = viewer._gear; if (!root || !st) return;
+    const K = kit(viewer), side = opts.leftHanded ? -1 : 1; let pi = 0;
+    root.position.set(0, -24 + st.lift, 0);
+    for (const c of root.children) {
+      if (c.name === 'chaStick') {
+        const u = c.userData; let W = st.W.stick.slice();
+        W = st.goalie ? goalieFrame(st, W, side, u.junc, u.edge) : skaterFrame(st, W, side, u.edge);
+        setM(K, c, W);
+      } else if (c.name === 'chaPad' && st.padFrames) {
+        const f = st.padFrames[pi++], B = PAD.BOTTOM;
+        setM(K, c, M.mul(f.m, M.mul(M.T(0, B, 0), M.mul([f.sx, 0, 0, 0, 0, f.sy, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], M.T(0, -B, 0)))));
+      }
+    }
+  }
+  window.ChaGear = { build, update, _edge: bladeEdge };
 })();

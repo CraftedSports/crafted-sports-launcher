@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-23T22:51:40.677Z",
+ "generated": "2026-12-01T23:17:59.556Z",
  "news": [
   {
    "title": "Welcome to the Crafted Sports launcher",
@@ -52,7 +52,7 @@
     "website": "https://craftedpremier.com"
    },
    "short": "Soccer",
-   "version": "69df24099b",
+   "version": "8db835edd8",
    "files": [
     {
      "path": "mods/Boxlib-fabric-14.4.2.jar",
@@ -137,6 +137,13 @@
      "sha1": "8af1b0b9ee18eab5cd5e5c97c497f0e473c49e9a",
      "size": 973059,
      "local": "soccer/required/modmenu-11.0.4.jar"
+    },
+    {
+     "path": "mods/modpack.zip",
+     "url": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/main/packs/soccer/required/modpack.zip",
+     "sha1": "a8f0d73fd9d222b096cc097b84d18977875b339e",
+     "size": 20651519,
+     "local": "soccer/required/modpack.zip"
     },
     {
      "path": "mods/sodium-extra-fabric-0.6.0+mc1.21.1.jar",
@@ -383,7 +390,7 @@
     "website": "https://craftedhockey.com"
    },
    "short": "Hockey",
-   "version": "8a753d051e",
+   "version": "4b51194ff0",
    "files": [
     {
      "path": "mods/Boxlib-fabric-14.4.2.jar",
@@ -688,15 +695,15 @@
     {
      "path": "resourcepacks/CHA-pack-optimized.zip",
      "url": "https://github.com/CraftedSports/crafted-sports-launcher/releases/download/packs/CHA-pack-optimized.zip",
-     "sha1": "38c6dda898fde5d122909945c68bd75b04b97d8f",
-     "size": 69306407,
+     "sha1": "43cc5d375b3445d92b0be8e2a6529d806081127e",
+     "size": 73751945,
      "local": "hockey/resourcepacks/CHA-pack-optimized.zip"
     },
     {
      "path": "resourcepacks/CraftedHockeyMenus.zip",
      "url": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/main/packs/hockey/resourcepacks/CraftedHockeyMenus.zip",
-     "sha1": "7448a7f10bc430a2a3ff9a4d84f8c685244c8a96",
-     "size": 3139015,
+     "sha1": "7129612f9f61265679c1d29886969f724f43a0e9",
+     "size": 3139077,
      "local": "hockey/resourcepacks/CraftedHockeyMenus.zip"
     }
    ]

@@ -148,24 +148,46 @@
     let heel = M.ap(root, v(p, 'sth', 6.5, 0, 16));
     const aim = M.ap(root, v(p, 'sta', -1.5, 15, 7));
     let s = M.norm(M.sub(aim, heel));
-    const Lh = R.stickLen(), reach = R.REACH - .15, hands = [];
-    for (const hh of ['l', 'r']) if (g(p, 'o' + hh) > .5) hands.push(hh);
-    hands.sort((a, b) => g(p, 't' + a) - g(p, 't' + b));
-    if (hands.length) {
-      const hh = hands[0], sh = M.ap(W.chest, [(hh === 'l' ? 1 : -1) * R.SH_X, R.SH_Y, 0]);
-      const gp = M.add(heel, M.sc(s, Lh * (1 - g(p, 't' + hh)))), d = M.sub(gp, sh), dl = M.len(d);
-      if (dl > reach) heel = M.add(heel, M.sc(M.norm(d), -(dl - reach) * Math.min(1, g(p, 'o' + hh))));
-    }
-    if (hands.length > 1) {
-      const top = hands[0], bot = hands[1], tt = g(p, 't' + top), tb = g(p, 't' + bot), span = Lh * (tb - tt);
-      const gt = M.add(heel, M.sc(s, Lh * (1 - tt))), sb = M.ap(W.chest, [(bot === 'l' ? 1 : -1) * R.SH_X, R.SH_Y, 0]), gb = M.add(heel, M.sc(s, Lh * (1 - tb)));
-      if (span > .5 && M.len(M.sub(gb, sb)) > reach) {
-        const d0 = M.norm(M.sub(gb, gt)), d1 = M.norm(M.sub(sb, gt)); let lo = 0, hi = 1;
-        if (M.len(M.sub(M.add(gt, M.sc(M.norm(M.lerp(d0, d1, 1)), span)), sb)) <= reach) {
-          for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (M.len(M.sub(M.add(gt, M.sc(M.norm(M.lerp(d0, d1, m)), span)), sb)) > reach) lo = m; else hi = m; }
-        }
-        const nd = M.norm(M.lerp(d0, d1, hi)); s = M.sc(nd, -1); heel = M.sub(gt, M.sc(s, Lh * (1 - tt)));
+    const Lh = R.stickLen(), reach = R.REACH - .15, hands = [], tEff = {};
+    for (const hh of ['l', 'r']) { tEff[hh] = g(p, 't' + hh); if (g(p, 'o' + hh) > .5) hands.push(hh); }
+    hands.sort((a, b) => tEff[a] - tEff[b]);
+    // the blade stays where the clip put it (on the ice or up in the air) and the shaft tilts toward the hands until
+    // they can hold it, the other hand taking hold wherever it reaches along the shaft. (It used to pull the whole stick
+    // up to the hands instead, which lifted blades off the ice - and switching between the two snapped the stick.)
+    const sthA = v(p, 'sth', 6.5, 0, 16);
+    if (sthA[1] < 0 && g(p, 'air') < .5) heel = M.ap(root, [sthA[0], 0, sthA[2]]);
+    // a hand letting go of the stick (or taking hold of it) eases in and out of holding it up, instead of the shaft
+    // jumping the moment its weight crosses a half
+    {
+      const all = ['l', 'r'].filter(hh => g(p, 'o' + hh) > .02).sort((a, b) => tEff[a] - tEff[b]);
+      const easing = all.find(hh => g(p, 'o' + hh) < .98);
+      const solveWith = list => { hands.length = 0; hands.push(...list); return iceSolve(heel, s); };
+      let r0 = solveWith(all);
+      if (easing) {
+        const o = Math.min(1, Math.max(0, (g(p, 'o' + easing) - .02) / .96)), w = o * o * (3 - 2 * o);
+        const r1 = solveWith(all.filter(hh => hh !== easing));
+        r0 = { heel: M.lerp(r1.heel, r0.heel, w), s: M.norm(M.lerp(r1.s, r0.s, w)), t: r0.t };
       }
+      heel = r0.heel; s = r0.s; Object.assign(tEff, r0.t);
+    }
+    function iceSolve(heel, s) {
+      const t = { ...tEff };
+      if (!hands.length) return { heel, s, t };
+      const hh = hands[0], sh = M.ap(W.chest, [(hh === 'l' ? 1 : -1) * R.SH_X, R.SH_Y, 0]), Lg = Lh * (1 - t[hh]);
+      let toSh = M.sub(sh, heel); const far = M.len(toSh) - (Lg + reach - .3);
+      if (far > 0 && Math.hypot(toSh[0], toSh[2]) > 1e-6) { heel = M.add(heel, M.sc(M.norm([toSh[0], 0, toSh[2]]), far)); toSh = M.sub(sh, heel); }
+      const up = M.norm(toSh), ok = d => M.len(M.sub(M.add(heel, M.sc(d, Lg)), sh)) <= reach;
+      if (!ok(s)) { let lo = 0, hi = 1; for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (ok(M.norm(M.lerp(s, up, m)))) hi = m; else lo = m; } s = M.norm(M.lerp(s, up, hi)); }
+      if (hands.length > 1) {
+        const bot = hands[1], sb = M.ap(W.chest, [(bot === 'l' ? 1 : -1) * R.SH_X, R.SH_Y, 0]);
+        const kc = M.dot(M.sub(sb, heel), s), dp = M.len(M.sub(M.sub(sb, heel), M.sc(s, kc)));
+        let k = Lh * (1 - t[bot]), lo = 3, hi = Lg - 2;
+        if (dp <= reach) { const hc = Math.sqrt(reach * reach - dp * dp); lo = Math.max(lo, kc - hc); hi = Math.min(hi, kc + hc); }
+        else lo = hi = Math.min(Lg - 2, Math.max(3, kc));
+        k = lo <= hi ? Math.min(hi, Math.max(lo, k)) : Math.min(Lg - 2, Math.max(3, kc));
+        t[bot] = 1 - k / Lh;
+      }
+      return { heel, s, t };
     }
     let X0 = M.sub([0, 1, 0], M.sc(s, s[1]));
     X0 = M.len(X0) < 1e-4 ? M.dir(root, [1, 0, 0]) : M.norm(X0);
@@ -178,7 +200,7 @@
     for (const sd of ['l', 'r']) {
       const side = sd === 'l' ? 1 : -1, sh = M.ap(W.chest, [side * R.SH_X, R.SH_Y, 0]), on = g(p, 'o' + sd);
       let tgt = p.ch['h' + sd] ? M.ap(root, p.ch['h' + sd]) : M.add(sh, [0, -9, 2]);
-      if (on > 0) tgt = M.lerp(tgt, M.add(heel, M.sc(s, Lh * (1 - g(p, 't' + sd)))), on);
+      if (on > 0) tgt = M.lerp(tgt, M.add(heel, M.sc(s, Lh * (1 - tEff[sd]))), on);
       const eo = v(p, 'e' + sd, 0, 0, 0), pole = M.add(sh, M.dir(root, M.add([side * 6, -6, -7], eo)));
       const ik = twoBone(sh, tgt, R.UPPER, R.FORE, pole), front = M.sub(M.lerp(sh, ik.end, .5), pole);
       W['up' + sd] = boneFrame(sh, ik.mid, front); W['fo' + sd] = boneFrame(ik.mid, ik.end, front);
@@ -246,6 +268,14 @@
     const s = solve(pose, goalie);
     let lift = 0;
     if (goalie && g(pose, 'air') < .5) { const hy = M.pos(s.W.abd)[1]; if (hy > GOALIE_HIP_MAX) lift -= hy - GOALIE_HIP_MAX; }
+    // straight legs: stand a skater up until the legs show at least 97% of a vanilla leg, skates on the ice (ChaAnim.placeModel)
+    let legLift = 0;
+    if (!goalie && g(pose, 'air') < .5) {
+      for (const sd of ['l', 'r']) legLift = Math.max(legLift, .97 * LEG_LEN - (M.pos(s.W['th' + sd])[1] - M.ap(s.W['ft' + sd], [0, -R.ANKLE, 0])[1]));
+      const kn = Math.max((pose.ch.knl || [0])[0], (pose.ch.knr || [0])[0]);
+      legLift = Math.max(0, Math.min(2.5, legLift)) * (1 - Math.min(1, kn * 4));
+    }
+    lift += legLift;
     const neck = M.pos(s.W.head), hip = M.pos(s.W.abd), cf = M.col(s.W.chest, 2);
     for (const k of PARTS) skin[k].scale.set(1, 1, 1);
     // skinview3d pivots the body at its centre (Minecraft at the neck): put the centre halfway down the torso
@@ -282,13 +312,13 @@
     }
     for (let i = 0; i < 2; i++) {
       const left = i === 0, th = s.W[left ? 'thl' : 'thr'], ft = s.W[left ? 'ftl' : 'ftr'], hipJ = M.pos(th);
-      let sole = M.ap(ft, [0, -R.ANKLE, 0]);
+      let sole = M.ap(ft, [0, -R.ANKLE, 0]); sole[1] -= legLift;
       if (goalie) { const kn = pose.ch[left ? 'knl' : 'knr'], kw = kn ? clamp(kn[0], 0, 1) : 0; if (kw > 0) sole = M.lerp(sole, M.pos(s.W[left ? 'shl' : 'shr']), kw); }
       const leg = left ? skin.leftLeg : skin.rightLeg;
       placePart(THREE, leg, hipJ, M.sub(sole, hipJ), M.col(th, 2), lift);
       leg.scale.y = clamp(M.len(M.sub(sole, hipJ)) / LEG_LEN, .45, 1.35);
     }
-    s.lift = lift; s.drawn = drawn; s.blockerLeft = blockerArmLeft; s.goalie = goalie;
+    s.lift = lift; s.legLift = legLift; s.drawn = drawn; s.blockerLeft = blockerArmLeft; s.goalie = goalie;
     s.onL = g(pose, 'ol') > .5; s.onR = g(pose, 'or') > .5;
     if (s.onL && s.onR) { const lTop = g(pose, 'tl') <= g(pose, 'tr'); s.gripTop = lTop ? drawn[0] : drawn[1]; s.gripBot = lTop ? drawn[1] : drawn[0]; }
     else if (s.onL || s.onR) { s.gripTop = s.onL ? drawn[0] : drawn[1]; s.gripBot = null; }
@@ -300,6 +330,7 @@
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
   // pad frame (RigFeature / ChaAnim.padFrame); PadModel: LEN 14.4, BOTTOM -7.4, WIDTH 7.5
+  const BUTTERFLY_PAD_LEN = 1.25;
   const PAD = { LEN: 14.4, BOTTOM: -7.4, WIDTH: 7.5, FRONT: 3.8, DEPTH: 3.2 };
   function padFrame(s, left, kw) {
     const th = s.W[left ? 'thl' : 'thr'], sh = s.W[left ? 'shl' : 'shr'], ft = s.W[left ? 'ftl' : 'ftr'];
@@ -309,11 +340,12 @@
     const os = M.add(sole, M.sc(ys, -PAD.BOTTOM));
     let yb = M.col(sh, 1); yb = [yb[0], 0, yb[2]]; if (M.len(yb) < 1e-4) yb = [left ? -1 : 1, 0, 0]; yb = M.norm(yb);
     let zb = M.norm(M.cross(yb, [0, 1, 0])); if (M.dot(zb, fwd) < 0) zb = M.sc(zb, -1);
-    const knee = M.pos(sh), ob = M.sub(knee, M.sc(yb, 2.6)); ob[1] = PAD.WIDTH / 2 + .05;
+    const knee = M.pos(sh); let ob = M.sub(knee, M.sc(yb, 2.6)); ob[1] = PAD.WIDTH / 2 + .05;
+    ob = M.sub(ob, M.sc(yb, PAD.LEN * (BUTTERFLY_PAD_LEN - 1)));   // butterfly pads drawn BUTTERFLY_PAD_LEN long (ChaAnim)
     const y = M.norm(M.lerp(ys, yb, kw)); let z = M.lerp(zs, zb, kw); z = M.norm(M.sub(z, M.sc(y, M.dot(z, y))));
     const x = M.cross(y, z), o = M.lerp(os, ob, kw);
-    const standLen = Math.max(.55, Math.min(1, legLen * .92 / PAD.LEN));
-    return { m: M.basis(x, y, z, o), sx: .88 + .12 * kw, sy: standLen + (1 - standLen) * kw };
+    const standLen = Math.max(.6, Math.min(1, legLen * 1.08 / PAD.LEN));
+    return { m: M.basis(x, y, z, o), sx: 1, sy: standLen + (BUTTERFLY_PAD_LEN - standLen) * kw };
   }
 
   window.ChaRig = { M, R, PAD, load, apply, reset, solve, sample, mirror, lib: () => LIB };
