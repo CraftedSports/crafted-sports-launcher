@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T23:36:48.097Z",
+ "generated": "2026-12-01T23:39:56.158Z",
  "news": [
   {
    "title": "Welcome to the Crafted Sports launcher",
@@ -390,7 +390,7 @@
     "website": "https://craftedhockey.com"
    },
    "short": "Hockey",
-   "version": "4b51194ff0",
+   "version": "4e32ce26af",
    "files": [
     {
      "path": "mods/Boxlib-fabric-14.4.2.jar",
@@ -414,11 +414,11 @@
      "local": "hockey/required/boxhud-fabric-2.0.1.jar"
     },
     {
-     "path": "mods/cha-client-1.0.9.jar",
-     "url": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/main/packs/hockey/required/cha-client-1.0.9.jar",
-     "sha1": "6023c6e0e34ce9de8dcb9d8c66d6622921e5afe8",
-     "size": 455413,
-     "local": "hockey/required/cha-client-1.0.9.jar"
+     "path": "mods/cha-client-1.0.10.jar",
+     "url": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/main/packs/hockey/required/cha-client-1.0.10.jar",
+     "sha1": "f73dd7d5f8ab20910e80da4ea0e742e6e0662f5c",
+     "size": 792761,
+     "local": "hockey/required/cha-client-1.0.10.jar"
     },
     {
      "path": "mods/citresewn-1.2.2+1.21.jar",
