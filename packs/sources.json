@@ -118,7 +118,9 @@
       "files": [
         {
           "dir": "hockey/required",
-          "to": "mods"
+          "to": "mods",
+          "exclude": ["lambdynamiclights"],
+          "_note": "LambDynamicLights left out: nothing in hockey gives off a moving light (no held torches etc.) and it rebuilds chunks as light sources move - FPS for nothing. Remove this exclude to bring it back."
         },
         {
           "local": "hockey/config/rrls.toml",
