@@ -1,8 +1,8 @@
 {
  "version": "a74c4f6d1c9812cc",
  "appVersion": "1.2.19",
- "time": 1796536537997,
- "base": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/e76e14076cfdcd88cf3598131f037c5d62356bbf/",
+ "time": 1796592880888,
+ "base": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/4147eb539e98c23912e8469651b95de8e63ba2e1/",
  "files": [
   {
    "path": "ui/app.js",
