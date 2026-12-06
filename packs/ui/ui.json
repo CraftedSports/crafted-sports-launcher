@@ -1,8 +1,8 @@
 {
- "version": "c9496d44d098c9f1",
+ "version": "a74c4f6d1c9812cc",
  "appVersion": "1.2.19",
- "time": 1796530195284,
- "base": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/1121dc14470d91c11d1dac5c6fd4a432da25b5a9/",
+ "time": 1796536537997,
+ "base": "https://raw.githubusercontent.com/CraftedSports/crafted-sports-launcher/e76e14076cfdcd88cf3598131f037c5d62356bbf/",
  "files": [
   {
    "path": "ui/app.js",
@@ -46,8 +46,8 @@
   },
   {
    "path": "ui/rig-data.js",
-   "sha256": "40b9e63b50f9073182faa0862dbf527b65d7cde98b5c923201ef25f444b3b1f1",
-   "size": 425007
+   "sha256": "90e15d315c8dafe00b66a55ed8269a618eff84c7fe896056e56ae92b32c6d9f5",
+   "size": 568334
   },
   {
    "path": "ui/rig.js",
