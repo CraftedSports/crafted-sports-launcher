@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T21:21:11.570Z",
+ "generated": "2026-12-08T21:22:02.218Z",
  "news": [
   {
    "title": "Welcome to the Crafted Sports launcher",
@@ -390,7 +390,7 @@
     "website": "https://craftedhockey.com"
    },
    "short": "Hockey",
-   "version": "9a34a8efcc",
+   "version": "6b3890ebf3",
    "files": [
     {
      "path": "mods/Boxlib-fabric-14.4.2.jar",
@@ -684,6 +684,13 @@
      "group": "Optimization mods",
      "label": "Vmp",
      "description": "Smoother with lots of players around"
+    },
+    {
+     "path": "resourcepacks/CHA-pack-optimized.zip",
+     "url": "https://github.com/CraftedSports/crafted-sports-launcher/releases/download/packs/CHA-pack-optimized.zip",
+     "sha1": "a827bc88323494772a8b993a572c4aebdbe7233f",
+     "size": 75394855,
+     "local": "hockey/resourcepacks/CHA-pack-optimized.zip"
     },
     {
      "path": "resourcepacks/CraftedHockeyMenus.zip",
